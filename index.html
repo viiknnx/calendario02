@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendário02</title>
+    <!-- Carrega o Tailwind CSS para estilização -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define a fonte Inter como padrão */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: transparent; /* Fundo transparente conforme solicitado */
+        }
+        /* Oculta as setas de rolagem em navegadores baseados em WebKit */
+        .calendar-grid::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 flex justify-center items-center min-h-screen p-4">
+
+    <!-- Container Centralizado do Calendário -->
+    <div id="calendar-container" class="w-full max-w-sm">
+
+        <!-- Cartão do Calendário -->
+        <div class="bg-white border-4 border-gray-900 rounded-xl p-6 shadow-none transition-all duration-300">
+            
+            <!-- Cabeçalho de Navegação do Mês -->
+            <header class="flex justify-between items-center mb-6">
+                <button onclick="changeMonth(-1)" class="p-2 border border-gray-900 rounded-lg hover:bg-gray-100 transition duration-150 active:bg-gray-200">
+                    <!-- Ícone SVG de Seta Esquerda -->
+                    <svg class="w-5 h-5 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                </button>
+                <h2 id="current-month-year" class="text-xl font-bold text-gray-900 capitalize text-center select-none">
+                    <!-- O mês e o ano serão inseridos aqui pelo JavaScript -->
+                </h2>
+                <button onclick="changeMonth(1)" class="p-2 border border-gray-900 rounded-lg hover:bg-gray-100 transition duration-150 active:bg-gray-200">
+                    <!-- Ícone SVG de Seta Direita -->
+                    <svg class="w-5 h-5 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </header>
+
+            <!-- Nomes dos Dias da Semana -->
+            <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold uppercase text-gray-600 mb-2">
+                <div class="p-1">Dom</div>
+                <div class="p-1">Seg</div>
+                <div class="p-1">Ter</div>
+                <div class="p-1">Qua</div>
+                <div class="p-1">Qui</div>
+                <div class="p-1">Sex</div>
+                <div class="p-1">Sáb</div>
+            </div>
+
+            <!-- Grade dos Dias do Mês (Preenchida por JS) -->
+            <div id="calendar-days-grid" class="grid grid-cols-7 gap-1">
+                <!-- Os números dos dias serão injetados aqui -->
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // Variável de estado para acompanhar o mês e ano atualmente exibidos
+        let currentDate = new Date();
+
+        const monthNames = [
+            "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+            "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+        ];
+
+        /**
+         * Renderiza o calendário para o mês e ano em `currentDate`.
+         */
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            // Referências aos elementos DOM
+            const monthYearDisplay = document.getElementById('current-month-year');
+            const daysGrid = document.getElementById('calendar-days-grid');
+            
+            // Define o título do mês e ano
+            monthYearDisplay.textContent = `${monthNames[month]} ${year}`;
+            
+            // Limpa a grade de dias anterior
+            daysGrid.innerHTML = '';
+
+            // 1. Encontra o primeiro dia do mês e o último dia do mês
+            const firstDayOfMonth = new Date(year, month, 1);
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            // O getDay() retorna 0 para Domingo, 1 para Segunda, ..., 6 para Sábado.
+            const startDayIndex = firstDayOfMonth.getDay(); 
+
+            // Referência para a data de hoje para marcação
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === year && today.getMonth() === month;
+
+            // 2. Preenche os espaços vazios (dias do mês anterior)
+            for (let i = 0; i < startDayIndex; i++) {
+                // Cria um div de placeholder vazio
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'p-2 text-center text-sm';
+                daysGrid.appendChild(emptyCell);
+            }
+
+            // 3. Preenche os dias do mês atual
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cell = document.createElement('div');
+                cell.textContent = day;
+                
+                // Estilos padrão para as células
+                cell.className = 'p-2 text-center text-sm rounded-lg cursor-pointer transition duration-150 hover:bg-gray-200 text-gray-900';
+
+                // Verifica se é o dia de hoje
+                if (isCurrentMonth && day === today.getDate()) {
+                    // Estilo para marcar o dia atual (Marcação com borda grossa e fundo levemente cinza)
+                    cell.classList.add('font-bold', 'bg-gray-100', 'border-2', 'border-gray-900');
+                } else {
+                    // Estilo para dias normais
+                    cell.classList.add('hover:bg-gray-200');
+                }
+
+                daysGrid.appendChild(cell);
+            }
+        }
+
+        /**
+         * Altera o mês exibido no calendário.
+         * @param {number} offset - O número de meses a avançar (1) ou voltar (-1).
+         */
+        function changeMonth(offset) {
+            // Obtém o novo mês
+            const newMonth = currentDate.getMonth() + offset;
+            
+            // Define a nova data. O objeto Date lida automaticamente com a mudança de ano.
+            currentDate.setMonth(newMonth);
+            
+            // Renderiza o novo calendário
+            renderCalendar();
+        }
+
+        // Inicia a renderização do calendário quando o script é carregado
+        document.addEventListener('DOMContentLoaded', renderCalendar);
+    </script>
+
+</body>
+</html>
